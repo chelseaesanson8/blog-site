@@ -1,18 +1,24 @@
 'use client'
 
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useRef, useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowUpRight } from 'lucide-react'
-import { contactSchema, type ContactInput } from '@/lib/contactSchema'
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile' 
-import { useRef } from 'react'
+import { contactSchema, contactTopics, type ContactInput, type ContactTopic } from '@/lib/contactSchema'
+import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile'
+import Arrow from './Arrow'
 
+const topics = Object.entries(contactTopics) as [ContactTopic, string][]
+
+const hints: Record<ContactTopic, string> = {
+  project: 'Tell me about your project.',
+  role: 'Tell me about the role.',
+  hi: 'Say hi.',
+}
+
+const labelClass = 'mb-1.5 block text-[15px] font-semibold'
 const fieldClass =
-  'w-full rounded-lg border border-white/30 bg-white/10 backdrop-blur-sm px-4 py-3 font-sans text-white placeholder:text-white/60 transition-colors focus:border-orange-400 focus:bg-white/15 focus:outline-none focus:ring-1 focus:ring-orange-400/40'
-const labelClass =
-  'mb-2 block font-heading text-xs uppercase tracking-widest text-white/60'
-const errorClass = 'mt-1.5 font-sans text-sm text-orange-300'
+  'block min-h-12 w-full rounded-none border border-on-brand bg-white px-3.5 py-[11px] text-base leading-snug text-[#141415] placeholder:text-[#66655f] placeholder:opacity-100 aria-[invalid=true]:border-2'
+const errorClass = 'mt-1.5 text-sm font-semibold'
 
 export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
@@ -23,11 +29,13 @@ export default function ContactForm() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { requestResume: false, website: '' },
+    defaultValues: { about: 'project', name: '', email: '', message: '', requestResume: false, website: '' },
   })
+  const about = useWatch({ control, name: 'about' })
 
   const onSubmit = async (data: ContactInput) => {
     if (!turnstileToken) {
@@ -38,7 +46,7 @@ export default function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({...data, turnstileToken: turnstileToken as string}),
+        body: JSON.stringify({ ...data, turnstileToken }),
       })
       if (!res.ok) throw new Error('Request failed')
       reset()
@@ -52,115 +60,110 @@ export default function ContactForm() {
 
   if (status === 'success') {
     return (
-      <div className="flex w-full flex-col items-center gap-4 text-center">
-        <p className="font-sans text-lg text-white">
-          Thanks — your message landed in my inbox. I&apos;ll be in touch shortly.
+      <div role="status" className="flex flex-col items-start gap-4 self-center">
+        <p className="text-lg font-semibold">
+          Thanks, your message landed in my inbox. I&apos;ll be in touch shortly.
         </p>
-        <button
-          type="button"
-          onClick={() => setStatus('idle')}
-          className="font-heading text-sm uppercase tracking-wider text-orange-400 transition-colors hover:text-orange-300"
-        >
+        <button type="button" onClick={() => setStatus('idle')} className="btn btn-dark">
           Send another
         </button>
       </div>
     )
   }
 
+  const field = (name: 'name' | 'email' | 'message') => ({
+    id: name,
+    className: fieldClass,
+    'aria-invalid': !!errors[name],
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+    ...register(name),
+  })
+
+  const error = (name: 'name' | 'email' | 'message') =>
+    errors[name] && (
+      <p id={`${name}-error`} className={errorClass}>
+        {errors[name].message}
+      </p>
+    )
+
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="flex w-full flex-col gap-5 text-left"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid content-start gap-4 sm:grid-cols-2">
       <div className="hidden" aria-hidden>
-        <input
-          {...register('website')}
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-        />
+        <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="name" className={labelClass}>
-            Name
-          </label>
-          <input
-            id="name"
-            placeholder="Your name"
-            className={fieldClass}
-            {...register('name')}
-          />
-          {errors.name && <p className={errorClass}>{errors.name.message}</p>}
+      <fieldset className="sm:col-span-2">
+        <legend className={labelClass}>What&apos;s it about?</legend>
+        <div className="grid grid-cols-3 divide-x divide-on-brand border border-on-brand">
+          {topics.map(([value, label]) => (
+            <label key={value} className="relative cursor-pointer">
+              <input
+                type="radio"
+                value={value}
+                className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
+                {...register('about')}
+              />
+              <span className="grid min-h-[46px] place-items-center px-1.5 py-1 text-center text-[15px] font-medium leading-tight peer-checked:bg-on-brand peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-on-brand sm:text-base sm:leading-tight">
+                {label}
+              </span>
+            </label>
+          ))}
         </div>
+      </fieldset>
 
-        <div>
-          <label htmlFor="email" className={labelClass}>
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="you@example.com"
-            className={fieldClass}
-            {...register('email')}
-          />
-          {errors.email && <p className={errorClass}>{errors.email.message}</p>}
-        </div>
+      <div>
+        <label htmlFor="name" className={labelClass}>
+          Name
+        </label>
+        <input autoComplete="name" placeholder="Your name" {...field('name')} />
+        {error('name')}
       </div>
 
       <div>
+        <label htmlFor="email" className={labelClass}>
+          Email
+        </label>
+        <input type="email" autoComplete="email" placeholder="you@example.com" {...field('email')} />
+        {error('email')}
+      </div>
+
+      <div className="sm:col-span-2">
         <label htmlFor="message" className={labelClass}>
           Message
         </label>
-        <textarea
-          id="message"
-          rows={4}
-          placeholder="Tell me about your project, a role, or just say hi."
-          className={`${fieldClass} resize-none`}
-          {...register('message')}
-        />
-        {errors.message && (
-          <p className={errorClass}>{errors.message.message}</p>
-        )}
+        <textarea rows={4} placeholder={hints[about ?? 'project']} {...field('message')} />
+        {error('message')}
       </div>
 
-      <label className="flex cursor-pointer select-none items-center gap-3">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 justify-self-start font-medium sm:col-span-2">
         <input
           type="checkbox"
-          className="h-4 w-4 accent-orange-400"
+          className="h-[22px] w-[22px] shrink-0 cursor-pointer accent-on-brand"
           {...register('requestResume')}
         />
-        <span className="font-sans text-sm text-white/70">
-          Send me a copy of your resume
-        </span>
+        Send me a copy of your resume
       </label>
 
       {status === 'error' && (
-        <p role="alert" className="font-sans text-sm text-orange-300">
+        <p role="alert" className="text-[15px] font-semibold sm:col-span-2">
           Something went wrong. Please email me directly at chels@developedbychels.com.
         </p>
       )}
 
-      <Turnstile
-        ref={turnstileRef}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
-        onSuccess={setTurnstileToken}
-        options={{ size: 'invisible'}}
-      />
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="group flex w-full items-center justify-center gap-2 rounded-full bg-orange-400 px-8 py-3.5 font-heading text-sm uppercase tracking-wider text-zinc-900 transition-all hover:bg-orange-300 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isSubmitting ? 'Sending…' : 'Send message'}
-        {!isSubmitting && (
-          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        )}
-      </button>
+      <div className="sm:col-span-2">
+        <Turnstile
+          ref={turnstileRef}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
+          onSuccess={setTurnstileToken}
+          options={{ size: 'invisible' }}
+        />
+        <button type="submit" disabled={isSubmitting} className="btn btn-dark group">
+          {isSubmitting ? 'Sending…' : 'Send message'}
+          {!isSubmitting && (
+            <Arrow className="transition-transform duration-200 ease-settle group-hover:translate-x-[3px]" />
+          )}
+        </button>
+      </div>
     </form>
   )
 }

@@ -1,5 +1,5 @@
 import { Resend } from 'resend'
-import { contactSchema } from '@/lib/contactSchema'
+import { contactSchema, contactTopics } from '@/lib/contactSchema'
 import { client } from '@/sanity/lib/client'
 import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 
@@ -48,15 +48,18 @@ export async function POST(req: Request) {
       return Response.json({ ok: true })
     }
 
+    const topic = contactTopics[data.about ?? 'project']
+
     // Send owner notification
     const ownerEmail = await resend.emails.send({
       from: 'Portfolio <noreply@developedbychels.com>',
       to: 'chels@developedbychels.com',
       replyTo: data.email,
       subject: `New inquiry from ${data.name}${data.requestResume ? ' (Resume requested)' : ''}`,
-      text: `Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`,
+      text: `Name: ${data.name}\nEmail: ${data.email}\nAbout: ${topic}\n\n${data.message}`,
       html: `<p><strong>Name:</strong> ${data.name}</p>
              <p><strong>Email:</strong> ${data.email}</p>
+             <p><strong>About:</strong> ${topic}</p>
              <p><strong>Message:</strong> ${data.message}</p>`
     })
 

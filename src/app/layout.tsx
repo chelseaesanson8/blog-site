@@ -1,25 +1,16 @@
 import "@/app/globals.css";
-import { Barlow, Inter, Fraunces } from 'next/font/google'
+import { Archivo, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from "@vercel/analytics/next"
 import ClarityInit from "@/components/ClarityInit";
 
-const barlow = Barlow({
-  weight: '400',
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-barlow'
+  variable: '--font-archivo'
 })
 
-const inter = Inter({
-  weight: '400',
+const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-inter'
-})
-
-const fraunces = Fraunces({
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
-  subsets: ['latin'],
-  variable: '--font-fraunces'
+  variable: '--font-jetbrains-mono'
 })
 
 export default function RootLayout({
@@ -28,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${barlow.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${archivo.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <body>
         {children}
         <Analytics />
