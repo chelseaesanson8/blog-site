@@ -1,6 +1,7 @@
 import { client } from "@/sanity/lib/client";
 import { POSTS_QUERY } from "@/sanity/lib/queries";
-import BlogFeed from "@/components/BlogFeed";
+import BlogArchive from "@/components/BlogArchive";
+import { monthYear, year } from "@/lib/dates";
 import type { Metadata } from "next"
 
 const options = { next: { revalidate: 60 } };
@@ -24,8 +25,16 @@ export default async function Page() {
   const posts = await client.fetch(POSTS_QUERY, {}, options);
 
   return (
-    <div className="board">
-      <BlogFeed posts={posts} as="h1" />
-    </div>
+    <BlogArchive
+      posts={posts.map((post) => ({
+        id: post._id,
+        href: `/blog/${post.slug?.current}`,
+        title: post.title,
+        year: year(post.publishedAt),
+        date: monthYear(post.publishedAt),
+        category: post.category?.title ?? null,
+        readTime: post.readTime,
+      }))}
+    />
   );
 }

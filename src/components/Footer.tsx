@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 const linkClass =
   'inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-brand hover:decoration-[3px]'
 
@@ -7,7 +9,10 @@ export default function Footer() {
       <span className="inline-flex min-h-11 items-center">
         © Chelsea Sanson {new Date().getFullYear()}
       </span>
-      <span className="flex gap-6">
+      <span className="flex flex-wrap gap-x-6">
+        <Link href="/blog" className={linkClass}>
+          All posts
+        </Link>
         <a href="https://buymeacoffee.com/chelseaesanson" className={linkClass}>
           Buy me a coffee
         </a>

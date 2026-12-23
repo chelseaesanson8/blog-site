@@ -34,7 +34,7 @@ export default async function Page() {
         <Board>
             <Hero />
             <ProjectTiles />
-            <BlogFeed posts={posts} limit={4} className="lg:col-span-7" />
+            <BlogFeed posts={posts} limit={3} className="lg:col-span-7" />
             <Experience />
             <ContactSection />
         </Board>

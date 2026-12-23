@@ -69,7 +69,7 @@ export default async function Page({ params }: Props) {
   return (
     <div className="board">
       <header className="tile tile-ink flex flex-col justify-between gap-12 self-start lg:sticky lg:top-[70px] lg:col-span-5 lg:min-h-[min(460px,calc(100vh-90px))]">
-        <Link href="/#blog" className="group inline-flex min-h-11 items-center gap-3.5 self-start font-semibold">
+        <Link href="/blog" className="group inline-flex min-h-11 items-center gap-3.5 self-start font-semibold">
           <span className="box" aria-hidden="true">
             <Arrow direction="back" />
           </span>

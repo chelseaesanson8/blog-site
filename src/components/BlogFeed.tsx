@@ -6,20 +6,19 @@ import Arrow from './Arrow'
 
 type Props = {
   posts: POSTS_QUERYResult
-  /** Show only this many, with a link to the rest */
-  limit?: number
-  as?: 'h1' | 'h2'
+  /** Show only this many; the rest are in the archive */
+  limit: number
   className?: string
 }
 
-export default function BlogFeed({ posts, limit = posts.length, as: Heading = 'h2', className }: Props) {
+export default function BlogFeed({ posts, limit, className }: Props) {
   const shown = posts.slice(0, limit)
 
   return (
     <section id="blog" aria-labelledby="blog-heading" className={cn('tile flex flex-col', className)}>
-      <Heading id="blog-heading" className="tile-title">
+      <h2 id="blog-heading" className="tile-title">
         Thoughts &amp; notes
-      </Heading>
+      </h2>
       {shown.length === 0 ? (
         <p className="mt-6 text-fg-soft">New posts coming soon!</p>
       ) : (
@@ -51,17 +50,18 @@ export default function BlogFeed({ posts, limit = posts.length, as: Heading = 'h
           ))}
         </ol>
       )}
-      {shown.length < posts.length && (
-        <Link
-          href="/blog"
-          className="group flex min-h-11 items-center justify-between border-t border-line pt-6 font-semibold"
-        >
-          All {posts.length} posts
-          <span className="box" aria-hidden="true">
-            <Arrow />
-          </span>
-        </Link>
-      )}
+      <Link
+        href="/blog"
+        className={cn(
+          'group flex min-h-11 items-center justify-between font-semibold',
+          shown.length > 0 ? 'border-t border-line pt-6' : 'mt-auto',
+        )}
+      >
+        All posts
+        <span className="box" aria-hidden="true">
+          <Arrow />
+        </span>
+      </Link>
     </section>
   )
 }
