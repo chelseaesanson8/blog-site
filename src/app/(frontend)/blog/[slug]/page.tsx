@@ -68,24 +68,27 @@ export default async function Page({ params }: Props) {
 
   return (
     <div className="board">
-      <header className="tile tile-ink flex flex-col justify-between gap-12 self-start lg:sticky lg:top-[70px] lg:col-span-5 lg:min-h-[min(460px,calc(100vh-90px))]">
-        <Link href="/blog" className="group inline-flex min-h-11 items-center gap-3.5 self-start font-semibold">
-          <span className="box" aria-hidden="true">
-            <Arrow direction="back" />
-          </span>
-          All posts
-        </Link>
-        <div>
-          <h1 className="text-balance text-[clamp(27px,7.6vw,46px)] font-semibold leading-[1.04] tracking-[-0.035em] [overflow-wrap:anywhere] lg:text-[clamp(31px,2.95vw,43px)]">
-            {post.title}
-          </h1>
-          <p className="meta mt-[18px] flex flex-wrap gap-x-[18px] gap-y-0.5">
-            <span>{monthYear(post.publishedAt)}</span>
-            {post.category?.title && <span>{post.category.title}</span>}
-            {post.readTime && <span>{post.readTime} min read</span>}
-          </p>
-        </div>
-      </header>
+      {/* Fills the row beside the article, so the sticky title stops where the article ends */}
+      <div className="col-span-12 lg:col-span-5">
+        <header className="tile tile-ink flex flex-col justify-between gap-12 lg:sticky lg:top-[70px] lg:min-h-[min(460px,calc(100vh-90px))]">
+          <Link href="/blog" className="group inline-flex min-h-11 items-center gap-3.5 self-start font-semibold">
+            <span className="box" aria-hidden="true">
+              <Arrow direction="back" />
+            </span>
+            All posts
+          </Link>
+          <div>
+            <h1 className="text-balance text-[clamp(27px,7.6vw,46px)] font-semibold leading-[1.04] tracking-[-0.035em] [overflow-wrap:anywhere] lg:text-[clamp(31px,2.95vw,43px)]">
+              {post.title}
+            </h1>
+            <p className="meta mt-[18px] flex flex-wrap gap-x-[18px] gap-y-0.5">
+              <span>{monthYear(post.publishedAt)}</span>
+              {post.category?.title && <span>{post.category.title}</span>}
+              {post.readTime && <span>{post.readTime} min read</span>}
+            </p>
+          </div>
+        </header>
+      </div>
 
       <article className="tile p-0 lg:col-span-7">
         {post.mainImage && (
