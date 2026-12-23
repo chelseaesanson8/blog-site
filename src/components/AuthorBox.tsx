@@ -19,7 +19,7 @@ export default function AuthorBox({ author, className }: Props) {
         </div>
       )}
       <Link href="/#contact" className="text-link mt-1.5">
-        Let&apos;s work together
+        Get in touch
       </Link>
     </aside>
   )

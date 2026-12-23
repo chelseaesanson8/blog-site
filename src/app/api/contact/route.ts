@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: true })
     }
 
-    const topic = contactTopics[data.about ?? 'project']
+    const topic = data.about ? contactTopics[data.about] : 'Not given'
 
     // Send owner notification
     const ownerEmail = await resend.emails.send({

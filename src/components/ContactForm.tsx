@@ -10,8 +10,8 @@ import Arrow from './Arrow'
 const topics = Object.entries(contactTopics) as [ContactTopic, string][]
 
 const hints: Record<ContactTopic, string> = {
-  project: 'Tell me about your project.',
   role: 'Tell me about the role.',
+  question: 'What would you like to know?',
   hi: 'Say hi.',
 }
 
@@ -33,7 +33,7 @@ export default function ContactForm() {
     formState: { errors, isSubmitting },
   } = useForm<ContactInput>({
     resolver: zodResolver(contactSchema),
-    defaultValues: { about: 'project', name: '', email: '', message: '', requestResume: false, website: '' },
+    defaultValues: { about: 'role', name: '', email: '', message: '', requestResume: false, website: '' },
   })
   const about = useWatch({ control, name: 'about' })
 
@@ -131,7 +131,7 @@ export default function ContactForm() {
         <label htmlFor="message" className={labelClass}>
           Message
         </label>
-        <textarea rows={4} placeholder={hints[about ?? 'project']} {...field('message')} />
+        <textarea rows={4} placeholder={hints[about ?? 'role']} {...field('message')} />
         {error('message')}
       </div>
 

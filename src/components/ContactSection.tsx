@@ -12,10 +12,10 @@ export default function ContactSection() {
           id="contact-heading"
           className="text-balance text-[clamp(36px,4.4vw,60px)] font-semibold leading-none tracking-[-0.04em]"
         >
-          Let&apos;s build something together.
+          Let&apos;s talk.
         </h2>
         <p className="mt-[18px] max-w-[26em] text-lg">
-          Have a project in mind, a role to fill, or just want to catch up? My inbox is open.
+          Have a role in mind, a question about something I wrote, or just want to say hi? My inbox is open.
         </p>
         <a
           href="mailto:chels@developedbychels.com"

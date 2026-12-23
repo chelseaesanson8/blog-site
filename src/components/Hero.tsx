@@ -64,7 +64,7 @@ export default function Hero() {
           </p>
           <div data-intro className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 md:gap-y-2">
             <Link href="/#contact" className="btn group w-full justify-between md:w-auto">
-              Let&apos;s work together
+              Get in touch
               <Arrow className="transition-transform duration-200 ease-settle group-hover:translate-x-[3px]" />
             </Link>
             <a href="https://github.com/chelseaesanson8" className="text-link">
