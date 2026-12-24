@@ -1,12 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 
 export type ArchivePost = {
   id: string
   href: string
   title: string | null
+  thumbnail: string | null
   /** Empty when the post has no date */
   year: string
   date: string
@@ -20,6 +22,7 @@ export default function BlogArchive({ posts }: { posts: ArchivePost[] }) {
 
   const categories = [...new Set(posts.flatMap((post) => post.category ?? []))].sort((a, b) => a.localeCompare(b))
   const shown = category ? posts.filter((post) => post.category === category) : posts
+  const hasThumbnails = posts.some((post) => post.thumbnail)
   const years = [...new Set(shown.map((post) => post.year))]
 
   return (
@@ -67,18 +70,34 @@ export default function BlogArchive({ posts }: { posts: ArchivePost[] }) {
                 <li key={post.id} className="border-t border-line lg:first:border-t-0">
                   <Link
                     href={post.href}
-                    className="group grid gap-x-6 gap-y-1 py-3.5 md:grid-cols-[minmax(0,1fr)_340px] md:items-baseline"
+                    className="group flex gap-4 py-3.5 lg:items-center lg:gap-6"
                   >
-                    <strong className="text-lg font-semibold leading-snug tracking-[-0.015em] underline-offset-4 [overflow-wrap:anywhere] group-hover:underline group-hover:decoration-brand group-hover:decoration-[3px]">
-                      {post.title}
-                    </strong>
-                    {/* Fixed columns on wide screens, so a missing detail leaves a gap and the rest still line up */}
-                    <span className="meta flex flex-wrap gap-x-4 gap-y-0.5 md:grid md:grid-cols-[72px_minmax(0,1fr)_88px]">
-                      {post.date && <span className="md:col-start-1 md:row-start-1">{post.date}</span>}
-                      {post.category && <span className="md:col-start-2 md:row-start-1">{post.category}</span>}
-                      {post.readTime && (
-                        <span className="md:col-start-3 md:row-start-1 md:text-right">{post.readTime} min read</span>
-                      )}
+                    {/* Decorative, since the title is right beside it. A plain block stands in for a missing image. */}
+                    {hasThumbnails && (
+                      <span className="aspect-video w-20 shrink-0 self-start bg-line lg:w-24">
+                        {post.thumbnail && (
+                          <Image
+                            src={post.thumbnail}
+                            alt=""
+                            width={96}
+                            height={54}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                      </span>
+                    )}
+                    <span className="grid min-w-0 flex-1 gap-x-6 gap-y-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-baseline">
+                      <strong className="text-lg font-semibold leading-snug tracking-[-0.015em] underline-offset-4 [overflow-wrap:anywhere] group-hover:underline group-hover:decoration-brand group-hover:decoration-[3px]">
+                        {post.title}
+                      </strong>
+                      {/* Fixed columns on wide screens, so a missing detail leaves a gap and the rest still line up */}
+                      <span className="meta flex flex-wrap gap-x-4 gap-y-0.5 lg:grid lg:grid-cols-[72px_minmax(0,1fr)_88px]">
+                        {post.date && <span className="lg:col-start-1 lg:row-start-1">{post.date}</span>}
+                        {post.category && <span className="lg:col-start-2 lg:row-start-1">{post.category}</span>}
+                        {post.readTime && (
+                          <span className="lg:col-start-3 lg:row-start-1 lg:text-right">{post.readTime} min read</span>
+                        )}
+                      </span>
                     </span>
                   </Link>
                 </li>

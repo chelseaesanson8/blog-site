@@ -1,5 +1,6 @@
 import { client } from "@/sanity/lib/client";
 import { POSTS_QUERY } from "@/sanity/lib/queries";
+import { urlFor } from "@/sanity/lib/image";
 import BlogArchive from "@/components/BlogArchive";
 import { monthYear, year } from "@/lib/dates";
 import type { Metadata } from "next"
@@ -30,6 +31,9 @@ export default async function Page() {
         id: post._id,
         href: `/blog/${post.slug?.current}`,
         title: post.title,
+        thumbnail: post.mainImage?.asset
+          ? urlFor(post.mainImage).width(288).height(162).auto("format").url()
+          : null,
         year: year(post.publishedAt),
         date: monthYear(post.publishedAt),
         category: post.category?.title ?? null,
