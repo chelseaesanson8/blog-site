@@ -33,10 +33,9 @@ This is a **Next.js 15 personal blog/portfolio site** backed by **Sanity CMS**.
 
 ### Data fetching
 
-All content comes from Sanity. Two fetch patterns are used:
+All content comes from Sanity. Pages read it with **`client.fetch()`** from `src/sanity/lib/client.ts` and `{ next: { revalidate: 60 } }`, so edits show within about a minute.
 
-1. **`client.fetch()`** with `{ next: { revalidate: 60 } }` — for static-ish data (posts list, experiences). Uses `src/sanity/lib/client.ts`.
-2. **`sanityFetch()`** from `src/sanity/lib/live.ts` — for live preview (individual blog post pages). Requires `SanityLive` component in the layout.
+Don't use `sanityFetch()` from `src/sanity/lib/live.ts` for page content: in production it caches with no expiry, and only clears when a visitor's browser has the site open as the edit is published.
 
 All GROQ queries are defined in `src/sanity/lib/queries.ts`.
 
@@ -53,6 +52,6 @@ Generated TypeScript types live in `src/sanity/types.ts` — **do not edit manua
 - **Dark mode:** `next-themes` with `attribute="class"`. Colors such as `bg-tile` and `text-fg` switch by themselves; use `dark:` only for the exceptions.
 - **Animation:** GSAP, imported from `src/lib/gsap.ts`. Wrap it in `gsap.matchMedia()` with `MOTION_OK` so reduced motion is respected.
 - **Site switches:** `src/lib/site.ts` picks the logo, shows or hides the Sanson Technologies tile, and lists case studies that stay off the homepage.
-- **Images from Sanity:** Always use `urlFor()` from `src/sanity/lib/image.ts` to build image URLs.
+- **Images from Sanity:** Always use `urlFor()` from `src/sanity/lib/image.ts` to build image URLs. Photos in posts go through `src/components/SanityImage.tsx`, which lets Sanity do the sizing and compression.
 - **Blog post body:** Rendered with `<PortableText>` using custom components from `src/sanity/portableTextComponents.tsx`.
 - **Experience section:** Fetched from Sanity and rendered by `src/components/Experience.tsx`.
