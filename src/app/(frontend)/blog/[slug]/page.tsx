@@ -1,13 +1,13 @@
 import { client } from "@/sanity/lib/client";
 import { POST_QUERY, POSTS_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { urlFor } from "@/sanity/lib/image";
 import { PortableText } from "next-sanity";
 import { components } from "@/sanity/portableTextComponents";
 import Arrow from "@/components/Arrow";
 import AuthorBox from "@/components/AuthorBox";
+import SanityImage from "@/components/SanityImage";
 import { monthYear } from "@/lib/dates";
 import type { Metadata } from "next";
 
@@ -88,9 +88,9 @@ export default async function Page({ params }: Props) {
 
       <article className="tile p-0 lg:col-span-7">
         {post.mainImage && (
-          <Image
+          <SanityImage
             className="aspect-video w-full object-cover"
-            src={urlFor(post.mainImage).width(1600).auto("format").url()}
+            src={urlFor(post.mainImage).url()}
             alt={post.mainImage.alt || ""}
             width={1600}
             height={900}

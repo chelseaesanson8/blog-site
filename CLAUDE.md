@@ -52,6 +52,6 @@ Generated TypeScript types live in `src/sanity/types.ts` — **do not edit manua
 - **Dark mode:** `next-themes` with `attribute="class"`. Colors such as `bg-tile` and `text-fg` switch by themselves; use `dark:` only for the exceptions.
 - **Animation:** GSAP, imported from `src/lib/gsap.ts`. Wrap it in `gsap.matchMedia()` with `MOTION_OK` so reduced motion is respected.
 - **Site switches:** `src/lib/site.ts` picks the logo, shows or hides the Sanson Technologies tile, and lists case studies that stay off the homepage.
-- **Images from Sanity:** Always use `urlFor()` from `src/sanity/lib/image.ts` to build image URLs.
+- **Images from Sanity:** Always use `urlFor()` from `src/sanity/lib/image.ts` to build image URLs. Photos in posts go through `src/components/SanityImage.tsx`, which lets Sanity do the sizing and compression.
 - **Blog post body:** Rendered with `<PortableText>` using custom components from `src/sanity/portableTextComponents.tsx`.
 - **Experience section:** Fetched from Sanity and rendered by `src/components/Experience.tsx`.

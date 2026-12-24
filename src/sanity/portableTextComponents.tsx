@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { PortableTextComponents } from "next-sanity";
-import { urlFor } from "@/sanity/lib/image";
+import SanityImage from "@/components/SanityImage";
+import { croppedSize, urlFor } from "@/sanity/lib/image";
 
 export const components: PortableTextComponents = {
     block: {
@@ -11,16 +11,11 @@ export const components: PortableTextComponents = {
         image: (props) =>
             props.value?.asset ? (
                 <figure>
-                    <Image
+                    <SanityImage
                         className="h-auto w-full"
-                        src={urlFor(props.value)
-                            .width(1200)
-                            .quality(100)
-                            .auto("format")
-                            .url()}
+                        src={urlFor(props.value).url()}
                         alt={props.value.alt || ""}
-                        width={props.value.asset.metadata.dimensions.width}
-                        height={props.value.asset.metadata.dimensions.height}
+                        {...croppedSize(props.value.asset.metadata.dimensions, props.value.crop)}
                         sizes="(max-width: 768px) 100vw, 660px"
                     />
                     {props.value.alt && <figcaption>{props.value.alt}</figcaption>}
