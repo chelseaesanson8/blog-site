@@ -1,19 +1,18 @@
-import PostScrollBar from "@/components/PostScrollBar";
 import { sanityFetch } from "@/sanity/lib/live";
-import { POST_QUERY } from "@/sanity/lib/queries";
+import { client } from "@/sanity/lib/client";
+import { POST_QUERY, POSTS_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { urlFor } from "@/sanity/lib/image";
 import { PortableText } from "next-sanity";
 import { components } from "@/sanity/portableTextComponents";
-import ShareButtons from "@/components/ShareButtons";
+import Arrow from "@/components/Arrow";
 import AuthorBox from "@/components/AuthorBox";
+import { monthYear } from "@/lib/dates";
 import type { Metadata } from "next";
 
-
-const monthYear = (postedAt: string) =>
-  new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
-    .format(new Date(postedAt));
+const options = { next: { revalidate: 60 } };
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -52,63 +51,79 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function Page({
-    params,
-}: {
-    params: Promise<{ slug: string }>;
-}) {
-    const { data: post } = await sanityFetch({
-        query: POST_QUERY,
-        params: await params,
-    });
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  const [{ data: post }, posts] = await Promise.all([
+    sanityFetch({ query: POST_QUERY, params: { slug } }),
+    client.fetch(POSTS_QUERY, {}, options),
+  ]);
 
-    if (!post) {
-        notFound();
-    }
+  if (!post) {
+    notFound();
+  }
 
-    return (
-        
-        <div className="bg-white dark:bg-zinc-900 min-h-screen w-full">
-        <PostScrollBar />
-        <div className="max-w-3xl mx-auto px-6 py-16">
-          <div className="flex gap-2 font-sans text-xs tracking-widest uppercase text-orange-400">
-            <span>{post.category?.title}</span>
-            <span>|</span>
-            <span>{post?.readTime} MIN READ</span>
+  // The next older post, or back to the newest from the oldest
+  const position = posts.findIndex((other) => other.slug?.current === slug);
+  const nextPost = posts.length > 1 ? posts[(position + 1) % posts.length] : null;
+
+  return (
+    <div className="board">
+      {/* Fills the row beside the article, so the sticky title stops where the article ends */}
+      <div className="col-span-12 lg:col-span-5">
+        <header className="tile tile-ink flex flex-col justify-between gap-12 lg:sticky lg:top-[70px] lg:min-h-[min(460px,calc(100vh-90px))]">
+          <Link href="/blog" className="group inline-flex min-h-11 items-center gap-3.5 self-start font-semibold">
+            <span className="box" aria-hidden="true">
+              <Arrow direction="back" />
+            </span>
+            All posts
+          </Link>
+          <div>
+            <h1 className="text-balance text-[clamp(27px,7.6vw,46px)] font-semibold leading-[1.04] tracking-[-0.035em] [overflow-wrap:anywhere] lg:text-[clamp(31px,2.95vw,43px)]">
+              {post.title}
+            </h1>
+            <p className="meta mt-[18px] flex flex-wrap gap-x-[18px] gap-y-0.5">
+              <span>{monthYear(post.publishedAt)}</span>
+              {post.category?.title && <span>{post.category.title}</span>}
+              {post.readTime && <span>{post.readTime} min read</span>}
+            </p>
           </div>
-          <h2 className="pt-4 pb-4 font-display font-light text-4xl md:text-5xl text-slate-800 dark:text-white">{post?.title}</h2>
-          <div className="pb-10 flex gap-2 font-sans font-xs">
-            <span className="text-orange-400">{post?.author?.name}</span>
-            <span className="text-black/20 dark:text-white/20">|</span>
-            <span className="text-black/50 dark:text-white/50">{post?.publishedAt ? monthYear(post.publishedAt) : ''}</span>
+        </header>
+      </div>
+
+      <article className="tile p-0 lg:col-span-7">
+        {post.mainImage && (
+          <Image
+            className="aspect-video w-full object-cover"
+            src={urlFor(post.mainImage).width(1600).auto("format").url()}
+            alt={post.mainImage.alt || ""}
+            width={1600}
+            height={900}
+            priority
+            sizes="(max-width: 1023px) 100vw, 740px"
+          />
+        )}
+        {post.body && (
+          <div className="prose mx-auto max-w-[724px] px-[clamp(20px,2.4vw,32px)] py-[clamp(24px,4vw,52px)] md:prose-lg">
+            <PortableText value={post.body} components={components} />
           </div>
-          <div className="relative w-full aspect-video rounded-lg overflow-hidden">
-            {post?.mainImage && (
-              <Image
-                className="object-cover"
-                src={urlFor(post.mainImage).auto("format").url()}
-                alt={post?.mainImage?.alt || " "}
-                fill
-                sizes="(max-width: 768px) 100vw, 800px"
-              />
-            )}
-          </div>
-          <div className="pt-6">
-            {post?.body ? (
-              <div className="prose prose-invert prose-headings:font-display prose-headings:font-light prose-headings:mt-8 prose-headings:mb-3 prose-p:font-sans prose-p:text-black/70 prose-p:dark:text-white/70 prose-p:leading-relaxed prose-p:my-3 prose-a:text-orange-400 max-w-none">
-                <PortableText value={post?.body} components={components} />
-              </div>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-4 my-12">
-            <div className="flex-1 h-px bg-black/10 dark:bg-white/10" />
-            <span className="text-black/20 dark:text-white/20 text-xs">◆</span>
-            <div className="flex-1 h-px bg-black/10 dark:bg-white/10" />
-          </div>
-          <ShareButtons title={post.title} slug={post.slug?.current ?? ''} />
-          <AuthorBox author={post.author} />
-        </div>
-        </div>
-      
+        )}
+      </article>
+
+      {nextPost && (
+        <Link
+          href={`/blog/${nextPost.slug?.current}`}
+          className="tile group grid grid-cols-[1fr_auto] gap-x-5 gap-y-2 bg-brand text-on-brand lg:col-span-7"
+        >
+          <span className="col-span-full font-mono text-[13px]">Next post</span>
+          <strong className="text-balance text-[clamp(22px,2.3vw,32px)] font-semibold leading-[1.1] tracking-[-0.03em] [overflow-wrap:anywhere]">
+            {nextPost.title}
+          </strong>
+          <span className="box self-end group-hover:border-on-brand group-hover:bg-on-brand group-hover:text-white" aria-hidden="true">
+            <Arrow />
+          </span>
+        </Link>
+      )}
+      <AuthorBox author={post.author} className={nextPost ? "tile lg:col-span-5" : "tile"} />
+    </div>
   );
 }

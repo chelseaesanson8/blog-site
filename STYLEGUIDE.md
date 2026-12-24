@@ -1,102 +1,45 @@
 # Blog Site Style Guide
 
+The site is a board of flat, square tiles: three neutral tones and one orange. No rounded corners, shadows or gradients.
+
 ## Typography
-
-### Fonts
-- **Headings**: Barlow (`font-heading`)
-  - Used for all headings (h1, h2, h3)
-  - Tracking: Tighter
-  - Weights: Bold (700) for h1, Semibold (600) for h2, h3
-
-- **Body**: Inter (`font-sans`)
-  - Used for all body text and paragraphs
-  - Clean, modern sans-serif
-
-### Heading Sizes
-- **H1**: 2.25em (36px)
-  - Used for main post titles
-  - Uppercase
-  - Bold weight
-
-- **H2**: 2.25em (36px)
-  - Used for author names
-  - Uppercase
-  - Semibold weight
-
-- **H3**: 1.25em (20px)
-  - Used for section headings
-  - Semibold weight
-
-### Paragraphs
-- Standard body text
-- 1.25em top and bottom margins
-- Inter font family
+- **Archivo** (`font-sans`): everything people read. Weights 400, 500 and 600.
+- **JetBrains Mono** (`font-mono`, usually through `meta`): dates, categories, read times and tech stacks.
+- Headings are semibold with tight tracking. Use `tile-title` for section headings.
+- Blog post bodies use `prose` (`md:prose-lg`), set up in `tailwind.config.ts`.
 
 ## Colors
+Defined as CSS variables in `src/app/globals.css`. Each one switches with the theme.
 
-### Light Mode
-- **Background**: White (`bg-white`)
-- **Text**: 
-  - Primary: Slate 800 (`text-slate-800`)
-  - Secondary: Stone 500 (`text-stone-500`)
-- **Dark Text**: Slate 200 (`text-slate-200`)
+| Class | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `bg-ground` | `#ffffff` | `#0b0b0c` | Page background |
+| `bg-tile` | `#f1f1ef` | `#1b1b1d` | Tiles |
+| `bg-ink` | `#141415` | `#eeede9` | Inverse tiles |
+| `text-fg`, `text-fg-soft` | `#141415`, `#4b4b4f` | `#f2f1ee`, `#b9b8b6` | Text on ground and tiles |
+| `text-on-ink`, `text-on-ink-soft` | `#f2f1ee`, `#bab9b6` | `#141415`, `#4b4b4f` | Text on inverse tiles |
+| `border-line`, `border-ink-line` | `#cfcfcb`, `#3b3b3f` | `#3b3b3f`, `#c6c5c0` | Hairlines |
+| `bg-brand`, `text-on-brand` | `#f0832a`, `#17110b` | same | The one accent |
 
-### Dark Mode
-- **Background**: Zinc 900 (`dark:bg-zinc-900`)
-- **Text**: 
-  - Primary: Slate 200 (`dark:text-slate-200`)
-  - Secondary: Stone 400 (`dark:text-stone-400`)
+Don't set body text in orange on a light tile; the contrast is too low.
 
 ## Layout
-
-### Grid System
-- **Desktop**: 2 columns (`grid-cols-2`)
-- **Tablet**: 1 column (`sm:grid-cols-1`)
-- **Large Desktop**: 2 columns (`lg:grid-cols-2`)
-- **Max Width**: 2xl (`max-w-screen-2xl`)
-
-### Spacing
-- **Padding**: 
-  - Standard: p-10
-  - Vertical: my-20
-- **Gap**: gap-0
+- `board`: 12-column grid, 10px gaps, 1300px maximum width.
+- `tile`: full width by default. Set a span such as `md:col-span-6` or `lg:col-span-7`.
+- `tile-ink`: add to a `tile` for the inverse version.
 
 ## Components
+- `btn`, `btn-dark`: solid buttons.
+- `text-link`: underlined link with a 44px tap target.
+- `box`: boxed arrow that turns orange when its `group` is hovered.
+- `Arrow`: the only arrow icon (`next`, `back`, `out`).
 
-### Post Header
-- Grid layout with title and image
-- Title: Centered, uppercase, bold
-- Author: Below title, uppercase, semibold
-- Image: Rounded corners
-
-### Content
-- **Prose Container**:
-  - Max width: 2xl
-  - Centered
-  - Proper typography spacing
-  - Dark mode support
-
-### Images
-- Rounded corners
-- Responsive layout
-- Alt text required
-- Format: auto
-
-## Responsive Design
-- **Mobile**: Single column layout
-- **Tablet**: Single column layout
-- **Desktop**: Two column layout
-- **Large Desktop**: Two column layout
-
-## Dark Mode
-- Automatic dark mode support
-- Inverted colors for text and backgrounds
-- Maintained contrast ratios
-- Preserved typography hierarchy
+## Motion
+- GSAP only, through `src/lib/gsap.ts`.
+- Nothing moves when reduced motion is on, and content is never hidden while waiting for a script.
 
 ## Accessibility
-- Proper heading hierarchy
-- Required alt text for images
-- Sufficient color contrast
-- Responsive text sizes
-- Semantic HTML structure 
+- One `h1` per page and no skipped heading levels.
+- Alt text on every image that carries meaning.
+- Visible focus ring on everything that can be focused.
+- Tap targets of at least 44px.

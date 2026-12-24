@@ -30,6 +30,18 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+
+    /* One-page design. "ink" is the inverse tile: dark by day, light by night. */
+    --ground: #ffffff;
+    --tile: #f1f1ef;
+    --fg: #141415;
+    --fg-soft: #4b4b4f;
+    --line: #cfcfcb;
+    --ink: #141415;
+    --ink-line: #3b3b3f;
+    --on-ink: #f2f1ee;
+    --on-ink-soft: #bab9b6;
+    --focus: #b4560a;
   }
 
   .dark {
@@ -57,6 +69,17 @@
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+
+    --ground: #0b0b0c;
+    --tile: #1b1b1d;
+    --fg: #f2f1ee;
+    --fg-soft: #b9b8b6;
+    --line: #3b3b3f;
+    --ink: #eeede9;
+    --ink-line: #c6c5c0;
+    --on-ink: #141415;
+    --on-ink-soft: #4b4b4f;
+    --focus: #f0832a;
   }
 }
 
@@ -66,10 +89,74 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-ground font-sans text-fg antialiased;
   }
 
   html {
-    scroll-behavior: smooth;
+    /* clears the sticky header when jumping to a section */
+    scroll-padding-top: 78px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* The page is a board of flat, square tiles on a 12-column grid */
+  .board {
+    @apply mx-auto grid max-w-board grid-cols-12 gap-2.5 px-3 pt-1.5 md:px-[clamp(12px,2vw,30px)];
+  }
+
+  .tile {
+    @apply relative col-span-12 min-w-0 bg-tile p-[clamp(20px,2.4vw,32px)];
+  }
+
+  .tile-ink {
+    @apply bg-ink text-on-ink;
+  }
+
+  .tile-title {
+    @apply text-balance text-[clamp(28px,2.7vw,38px)] font-semibold leading-[1.08] tracking-[-0.03em];
+  }
+
+  .meta {
+    @apply font-mono text-[13px] leading-normal text-fg-soft;
+  }
+
+  .tile-ink .meta {
+    @apply text-on-ink-soft;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-11 items-center font-medium underline decoration-1 underline-offset-4 hover:decoration-brand hover:decoration-[3px];
+  }
+
+  .btn {
+    @apply inline-flex min-h-[52px] cursor-pointer items-center gap-3 bg-brand px-5 text-[17px] font-semibold leading-tight text-on-brand transition duration-150 hover:bg-brand-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-dark {
+    @apply bg-on-brand text-white hover:bg-[#33261a];
+  }
+
+  /* Boxed arrow; turns orange when its .group is hovered */
+  .box {
+    @apply grid h-9 w-9 shrink-0 place-items-center border border-current transition-colors duration-150 group-hover:border-brand group-hover:bg-brand group-hover:text-on-brand;
   }
 }

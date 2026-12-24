@@ -26,7 +26,7 @@ This is a **Next.js 15 personal blog/portfolio site** backed by **Sanity CMS**.
 
 ### Routing
 
-- `src/app/(frontend)/` — public-facing site (Home, Blog list, Blog post pages)
+- `src/app/(frontend)/` — public-facing site: the one-page home, plus Blog list, Blog post and Resume pages
 - `src/app/studio/` — embedded Sanity Studio at `/studio`
 - `src/app/layout.tsx` — root layout (no Header/Footer)
 - `src/app/(frontend)/layout.tsx` — frontend layout wrapping all public pages with `Header`, `Footer`, `ThemeProvider`, and `SanityLive`
@@ -48,8 +48,11 @@ Generated TypeScript types live in `src/sanity/types.ts` — **do not edit manua
 
 ### Key conventions
 
-- **Fonts:** `Inter` (variable: `--font-inter`, class `font-sans`) and `Barlow` (variable: `--font-barlow`, class `font-heading`) loaded via `next/font/google`.
-- **Dark mode:** `next-themes` with `attribute="class"`. Use `dark:` Tailwind variants throughout.
+- **Design:** a board of flat, square tiles. Use the `board`, `tile`, `tile-ink`, `btn`, `box` and `meta` classes from `globals.css`; see `STYLEGUIDE.md`.
+- **Fonts:** `Archivo` (class `font-sans`) and `JetBrains Mono` (class `font-mono`) loaded via `next/font/google`.
+- **Dark mode:** `next-themes` with `attribute="class"`. Colors such as `bg-tile` and `text-fg` switch by themselves; use `dark:` only for the exceptions.
+- **Animation:** GSAP, imported from `src/lib/gsap.ts`. Wrap it in `gsap.matchMedia()` with `MOTION_OK` so reduced motion is respected.
+- **Site switches:** `src/lib/site.ts` picks the logo, shows or hides the Sanson Technologies tile, and lists case studies that stay off the homepage.
 - **Images from Sanity:** Always use `urlFor()` from `src/sanity/lib/image.ts` to build image URLs.
 - **Blog post body:** Rendered with `<PortableText>` using custom components from `src/sanity/portableTextComponents.tsx`.
-- **Experiences section:** Fetched from Sanity and rendered via the `<Accordion>` component.
+- **Experience section:** Fetched from Sanity and rendered by `src/components/Experience.tsx`.

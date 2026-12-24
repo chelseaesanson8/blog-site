@@ -2,6 +2,8 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
 	darkMode: ["class"],
+	// Hover styles only on devices that really hover, so taps don't leave them stuck
+	future: { hoverOnlyWhenSupported: true },
 	content: [
 		"./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
 		"./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -16,11 +18,25 @@ const config: Config = {
 				sm: 'calc(var(--radius) - 4px)'
 			},
 			fontFamily: {
-				sans: "var(--font-inter)",
-				heading: "var(--font-barlow)",
-				display: "var(--font-fraunces)"
+				sans: ["var(--font-archivo)", "system-ui", "sans-serif"],
+				mono: ["var(--font-jetbrains-mono)", "ui-monospace", "Menlo", "monospace"],
+			},
+			maxWidth: {
+				board: "1300px",
+			},
+			transitionTimingFunction: {
+				settle: "cubic-bezier(.2,.8,.2,1)",
 			},
 			colors: {
+				// One-page design: three flat tones and one orange (values in globals.css)
+				ground: "var(--ground)",
+				tile: "var(--tile)",
+				fg: { DEFAULT: "var(--fg)", soft: "var(--fg-soft)" },
+				line: "var(--line)",
+				ink: { DEFAULT: "var(--ink)", line: "var(--ink-line)" },
+				"on-ink": { DEFAULT: "var(--on-ink)", soft: "var(--on-ink-soft)" },
+				brand: { DEFAULT: "#f0832a", hover: "#ff9a49" },
+				"on-brand": "#17110b",
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
 				card: {
@@ -65,56 +81,70 @@ const config: Config = {
 			typography: {
 				DEFAULT: {
 					css: {
-						maxWidth: '65ch',
-						color: 'inherit',
+						maxWidth: 'none',
+						color: 'var(--fg)',
+						fontSize: '1.0625rem',
+						lineHeight: '1.65',
 						a: {
 							color: 'inherit',
-							textDecoration: 'none',
 							fontWeight: '500',
+							textDecorationThickness: '1px',
+							textUnderlineOffset: '4px',
 						},
-						h1: {
-							color: 'inherit',
-							fontWeight: '700',
-							fontSize: '2.25em',
-							marginTop: '0',
-							marginBottom: '0.8888889em',
-							lineHeight: '1.1111111',
-							fontFamily: 'var(--font-barlow)',
-						},
-						h2: {
-							color: 'inherit',
-							fontWeight: '700',
-							fontSize: '2.25em',
-							marginTop: '2em',
-							marginBottom: '1em',
-							lineHeight: '1.3333333',
-							fontFamily: 'var(--font-barlow)',
-						},
-						h3: {
+						'h2, h3, h4': {
 							color: 'inherit',
 							fontWeight: '600',
-							fontSize: '1.25em',
-							marginTop: '1.6em',
+							textWrap: 'balance',
+						},
+						h2: {
+							fontSize: '1.625rem',
+							lineHeight: '1.15',
+							letterSpacing: '-0.025em',
+							marginTop: '1.7em',
 							marginBottom: '0.6em',
-							lineHeight: '1.6',
-							fontFamily: 'var(--font-barlow)',
 						},
-						p: {
-							marginTop: '1.25em',
-							marginBottom: '1.25em',
-							fontFamily: 'var(--font-inter)',
+						h3: {
+							fontSize: '1.25rem',
+							lineHeight: '1.3',
+							letterSpacing: '-0.015em',
+							marginTop: '1.6em',
+							marginBottom: '0.5em',
 						},
+						p: { marginTop: '1.1em', marginBottom: '1.1em' },
+						figure: { marginTop: '2em', marginBottom: '2em' },
+						img: { marginTop: '0', marginBottom: '0' },
+						figcaption: { marginTop: '0.75em', fontSize: '0.9375rem', color: 'var(--fg-soft)' },
+						'ul > li::marker': { color: '#f0832a' },
+						strong: { color: 'inherit' },
 						blockquote: {
 							fontWeight: '500',
-							fontStyle: 'italic',
+							fontStyle: 'normal',
 							color: 'inherit',
-							borderLeftWidth: '0.25rem',
-							borderLeftColor: 'inherit',
-							quotes: '"\\201C""\\201D""\\2018""\\2019"',
-							marginTop: '1.6em',
-							marginBottom: '1.6em',
-							paddingLeft: '1em',
+							borderLeftWidth: '3px',
+							borderLeftColor: '#f0832a',
+							paddingLeft: '1.2em',
 						},
+						'> :first-child': { marginTop: '0' },
+						'> :last-child': { marginBottom: '0' },
+					},
+				},
+				lg: {
+					css: {
+						fontSize: '1.125rem',
+						lineHeight: '1.65',
+						h2: {
+							fontSize: '1.875rem',
+							lineHeight: '1.15',
+							marginTop: '1.7em',
+							marginBottom: '0.6em',
+						},
+						h3: { fontSize: '1.375rem', lineHeight: '1.3', marginTop: '1.6em', marginBottom: '0.5em' },
+						p: { marginTop: '1.1em', marginBottom: '1.1em' },
+						figure: { marginTop: '2em', marginBottom: '2em' },
+						img: { marginTop: '0', marginBottom: '0' },
+						figcaption: { marginTop: '0.75em', fontSize: '0.9375rem' },
+						'> :first-child': { marginTop: '0' },
+						'> :last-child': { marginBottom: '0' },
 					},
 				},
 			},
