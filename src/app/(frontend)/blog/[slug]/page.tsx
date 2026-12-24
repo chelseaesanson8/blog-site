@@ -9,6 +9,7 @@ import Arrow from "@/components/Arrow";
 import AuthorBox from "@/components/AuthorBox";
 import SanityImage from "@/components/SanityImage";
 import { monthYear } from "@/lib/dates";
+import { SHARE_IMAGE } from "@/lib/site";
 import type { Metadata } from "next";
 
 const options = { next: { revalidate: 60 } };
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: post.seoDescription ?? post.excerpt ?? undefined,
       images: post.mainImage
         ? [urlFor(post.mainImage).width(1200).height(630).url()]
-        : [],
+        : [SHARE_IMAGE],
       type: "article",
     },
     twitter: {

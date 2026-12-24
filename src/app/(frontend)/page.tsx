@@ -6,6 +6,7 @@ import ProjectTiles from "@/components/ProjectTiles";
 import BlogFeed from "@/components/BlogFeed";
 import Experience from "@/components/Experience";
 import ContactSection from "@/components/ContactSection";
+import { SHARE_IMAGE } from "@/lib/site";
 import { Metadata } from "next";
 
 const options = { next: { revalidate: 60 } };
@@ -17,13 +18,13 @@ export const metadata: Metadata = {
     title: "Chelsea Sanson | Frontend Developer",
     description: "Frontend developer based in Northeast Ohio. I build things for the web, write about it, and share my work through case studies and a blog.",
     type: "website",
-    images: ["/opengraph-image.jpg"],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Chelsea Sanson | Frontend Developer",
     description: "Frontend developer based in Northeast Ohio. I build things for the web, write about it, and share my work through case studies and a blog.",
-    images: ["/opengraph-image.jpg"],
+    images: [SHARE_IMAGE],
   },
 }
 
