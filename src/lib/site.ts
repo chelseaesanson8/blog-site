@@ -7,7 +7,7 @@
  */
 export const LOGO: 'link' | 'original' = 'link'
 
-/** Shows or hides the Sanson Technologies tile on the homepage. */
+/** Shows or hides the Sanson Technologies tile on the homepage, whether it comes from Sanity or the code. */
 export const SHOW_SANSON: boolean = true
 
 /**
