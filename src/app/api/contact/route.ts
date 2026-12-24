@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { contactSchema, contactTopics } from '@/lib/contactSchema'
+import { escapeHtml } from '@/lib/escapeHtml'
 import { client } from '@/sanity/lib/client'
 import { SITE_SETTINGS_QUERY } from '@/sanity/lib/queries'
 
@@ -50,17 +51,20 @@ export async function POST(req: Request) {
 
     const topic = data.about ? contactTopics[data.about] : 'Not given'
 
+    // A name can contain line breaks, which don't belong in a subject line
+    const subjectName = data.name.replace(/[\r\n]+/g, ' ')
+
     // Send owner notification
     const ownerEmail = await resend.emails.send({
       from: 'Portfolio <noreply@developedbychels.com>',
       to: 'chels@developedbychels.com',
       replyTo: data.email,
-      subject: `New inquiry from ${data.name}${data.requestResume ? ' (Resume requested)' : ''}`,
+      subject: `New inquiry from ${subjectName}${data.requestResume ? ' (Resume requested)' : ''}`,
       text: `Name: ${data.name}\nEmail: ${data.email}\nAbout: ${topic}\n\n${data.message}`,
-      html: `<p><strong>Name:</strong> ${data.name}</p>
-             <p><strong>Email:</strong> ${data.email}</p>
+      html: `<p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
+             <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
              <p><strong>About:</strong> ${topic}</p>
-             <p><strong>Message:</strong> ${data.message}</p>`
+             <p><strong>Message:</strong> ${escapeHtml(data.message)}</p>`
     })
 
     if (ownerEmail.error) {
@@ -78,7 +82,7 @@ export async function POST(req: Request) {
           to: data.email,
           subject: 'Here\'s my resume',
           text: `Hi ${data.name},\n\nThanks for reaching out! You can download my resume here:\n\n${settings.resumeUrl}\n\nI'll be in touch shortly.\n\nChels`,
-          html: `<p>Hi ${data.name},</p>
+          html: `<p>Hi ${escapeHtml(data.name)},</p>
                  <p>Thanks for reaching out! You can download my resume here:</p>
                  <p><a href="${settings.resumeUrl}">Download Resume</a></p>
                  <p>I'll be in touch shortly.</p>
