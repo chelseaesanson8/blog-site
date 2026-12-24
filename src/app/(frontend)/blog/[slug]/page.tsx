@@ -1,4 +1,3 @@
-import { sanityFetch } from "@/sanity/lib/live";
 import { client } from "@/sanity/lib/client";
 import { POST_QUERY, POSTS_QUERY } from "@/sanity/lib/queries";
 import { notFound } from "next/navigation";
@@ -21,10 +20,7 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
 
-  const { data: post } = await sanityFetch({
-    query: POST_QUERY,
-    params: { slug },
-  })
+  const post = await client.fetch(POST_QUERY, { slug }, options)
 
   if (!post) {
     return {
@@ -53,8 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { slug } = await params;
-  const [{ data: post }, posts] = await Promise.all([
-    sanityFetch({ query: POST_QUERY, params: { slug } }),
+  const [post, posts] = await Promise.all([
+    client.fetch(POST_QUERY, { slug }, options),
     client.fetch(POSTS_QUERY, {}, options),
   ]);
 

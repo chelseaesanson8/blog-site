@@ -33,10 +33,9 @@ This is a **Next.js 15 personal blog/portfolio site** backed by **Sanity CMS**.
 
 ### Data fetching
 
-All content comes from Sanity. Two fetch patterns are used:
+All content comes from Sanity. Pages read it with **`client.fetch()`** from `src/sanity/lib/client.ts` and `{ next: { revalidate: 60 } }`, so edits show within about a minute.
 
-1. **`client.fetch()`** with `{ next: { revalidate: 60 } }` — for static-ish data (posts list, experiences). Uses `src/sanity/lib/client.ts`.
-2. **`sanityFetch()`** from `src/sanity/lib/live.ts` — for live preview (individual blog post pages). Requires `SanityLive` component in the layout.
+Don't use `sanityFetch()` from `src/sanity/lib/live.ts` for page content: in production it caches with no expiry, and only clears when a visitor's browser has the site open as the edit is published.
 
 All GROQ queries are defined in `src/sanity/lib/queries.ts`.
 
