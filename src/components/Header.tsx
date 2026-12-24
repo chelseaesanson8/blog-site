@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 
 const links = [
   { href: '/#work', label: 'Work' },
-  { href: '/#blog', label: 'Blog' },
+  { href: '/blog', label: 'Blog' },
   { href: '/#experience', label: 'Experience', className: 'hidden md:inline-flex' },
   { href: '/#contact', label: 'Contact' },
 ]

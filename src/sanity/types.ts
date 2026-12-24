@@ -311,7 +311,7 @@ export type AllSanitySchemaTypes = SiteSettings | CaseStudy | Experience | Post 
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./src/sanity/lib/queries.ts
 // Variable: POSTS_QUERY
-// Query: *[_type == "post" && defined(slug.current)] | order(publishedAt desc){  _id, title, slug, mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}}
+// Query: *[_type == "post" && defined(slug.current)] | order(defined(publishedAt) desc, publishedAt desc){  _id, title, slug, mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}}
 export type POSTS_QUERYResult = Array<{
   _id: string;
   title: string | null;
@@ -544,7 +544,7 @@ export type LLMS_POSTS_QUERYResult = Array<{
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    "*[_type == \"post\" && defined(slug.current)] | order(publishedAt desc){\n  _id, title, slug, mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}\n}": POSTS_QUERYResult;
+    "*[_type == \"post\" && defined(slug.current)] | order(defined(publishedAt) desc, publishedAt desc){\n  _id, title, slug, mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}\n}": POSTS_QUERYResult;
     "*[_type == \"post\" && slug.current == $slug][0]{\n  title, slug, \n  body[]{\n    ...,\n    _type == \"image\" => {\n      ...,\n      asset->{\n        ...,\n        metadata\n      }\n    }\n  }, \n  mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}, seoTitle, seoDescription\n}": POST_QUERYResult;
     "*[_type == \"experience\"]{\n  _id, jobTitle, company, startDate, endDate, \"isCurrent\": endDate.isCurrent, description, skills\n}": EXPERIENCES_QUERYResult;
     "*[_type == \"experience\" && _id == $id][0]{\n  _id, jobTitle, company, startDate, endDate, \"isCurrent\": endDate.isCurrent, description, skills\n}": EXPERIENCE_QUERYResult;

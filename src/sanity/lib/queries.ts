@@ -1,6 +1,7 @@
 import { defineQuery } from 'next-sanity'
 
-export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(publishedAt desc){
+// Newest first. Without the defined() part, posts with no date would sort above the newest one.
+export const POSTS_QUERY = defineQuery(`*[_type == "post" && defined(slug.current)] | order(defined(publishedAt) desc, publishedAt desc){
   _id, title, slug, mainImage, author->{name, image, bio}, publishedAt, excerpt, readTime, category->{title, slug}
 }`)
 
